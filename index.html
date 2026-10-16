@@ -593,7 +593,9 @@ function renderReleaseDetail(){
   html+=`<div class="track-row"><div class="number">${esc(label)}</div><div>
    <div class="held-key">${statusDot(a.have_copy,a.availability_basis)} <button data-song="${s.id}">${esc(songDisplayTitle(s))}</button></div>
    ${enhanced?`<span class="title-original">Enhanced Section — physical CD track ${esc(a.enhanced_section_physical_track)}; item ${a.enhanced_section_item_no} of ${a.enhanced_section_size}</span>`:''}
+   ${a.embedded_in_appearance_id?`<span class="title-original">Hidden song inside the 12:11 Oomb recording (track 8); not a separate CD track</span>`:''}
    ${linked.length?`<div class="source-line">Also features: ${linked.map(x=>`<button data-song="${x.id}">${esc(songDisplayTitle(x))}</button>`).join(' · ')}</div>`:''}
+   ${a.embedded_song_ids?.length?`<div class="source-line">Contains hidden songs: ${a.embedded_song_ids.map(id=>songById.get(id)).filter(Boolean).map(x=>`<button data-song="${x.id}">${esc(songDisplayTitle(x))}</button>`).join(' · ')}</div>`:''}
    ${tags.length?`<div class="tags">${tags.map((t,i)=>`<span class="tag ${i%2?'alt':''}">${esc(t)}</span>`).join('')}</div>`:''}
    ${norm(a.title_on_source)!==norm(songDisplayTitle(s))?`<span class="title-original">Listed here as: ${esc(a.title_on_source)}</span>`:''}
    ${!a.have_copy?`<span class="title-original">${a.same_song_held_elsewhere?'Edition not held · composition held elsewhere':'Recording not located · release listing retained'}</span>`:''}
@@ -606,7 +608,7 @@ function renderReleaseDetail(){
  const sourcefolders=r.merged_folder_sources?.length?`<div class="detail-caption">Additional source folders: ${r.merged_folder_sources.map(x=>esc(x.folder)).join(' · ')}</div>`:'';
  target.innerHTML=`<div class="crumb">Collection side / ${esc(r.id)}</div><h2 class="detail-title">${statusDot(r.have_copy,r.availability_status)} ${esc(collectionDisplayTitle(r))}</h2>
  <div class="detail-caption">${esc(r.kind||'Release / collection')}${collectionDateSuffix(r)}${r.collector_owns_release===false?' · <strong style="color:#ff8e92">GB confirms release not held</strong>':''}</div>
- ${sourcefolders}<div class="pills"><span class="pill">${r.display_track_count?`${r.display_track_count} live songs · ${r.held_count}/${r.count} original file held`:`${r.held_count}/${r.count} tracks held`}</span><span class="pill">${esc(r.source==='Tracks'?'Catalogue / index':'Band-supplied folder')}</span>${r.missing_count?'<span class="pill warn">Incomplete / missing material</span>':''}</div>
+ ${sourcefolders}<div class="pills"><span class="pill">${r.display_track_count?`${r.display_track_count} live songs · ${r.held_count}/${r.count} original file held`:`${r.held_count}/${r.count} tracks held`}</span><span class="pill">${esc(r.source==='Tracks'?'Catalogue / index':'Band-supplied folder')}</span>${r.secret_song_count?`<span class="pill">${r.secret_song_count} secret songs in track 8</span>`:''}${r.missing_count?'<span class="pill warn">Incomplete / missing material</span>':''}</div>
  ${edition?`<div class="statusline">Physical editions: ${edition}</div>`:''}${notes}${enhancedNotes}
  <hr class="rule"><div class="section-title"><h3>Track listing</h3><em>original sequence</em></div><div class="track-table">${html}</div>`;
  target.querySelectorAll('[data-song]').forEach(b=>b.onclick=()=>{state.selectedSong=b.dataset.song;setView('songs')});
